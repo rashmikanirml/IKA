@@ -39,6 +39,12 @@ app.use('/api/gems', require('./routes/gems'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/cart', require('./routes/cart'));
 app.use('/api/orders', require('./routes/orders'));
+// Serve uploaded assets
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// Design suggestion/publish routes
+app.use('/api/designs', require('./routes/designs'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

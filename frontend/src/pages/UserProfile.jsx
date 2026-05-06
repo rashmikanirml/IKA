@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import apiClient from '../utils/api';
 import { useAuthStore } from '../store';
+import { useNavigate } from 'react-router-dom';
 
 export default function UserProfile() {
   const { user, login } = useAuthStore();
@@ -32,6 +33,9 @@ export default function UserProfile() {
     storeName: '',
     storeDescription: '',
   });
+
+  const sellerSectionRef = useRef(null);
+  const navigate = useNavigate();
 
   const loadProfile = async () => {
     setLoading(true);
@@ -129,6 +133,7 @@ export default function UserProfile() {
       setProfile((current) => ({ ...current, ...data.user }));
       login({ ...user, ...data.user, role: 'seller' }, localStorage.getItem('token'));
       await loadProfile();
+      navigate('/seller');
     } catch (error) {
       toast.error(error.response?.data?.error || 'Could not submit seller application');
     } finally {
@@ -297,7 +302,7 @@ export default function UserProfile() {
           </section>
 
           {profile?.role !== 'seller' && profile?.role !== 'admin' && (
-            <section className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+            <section ref={sellerSectionRef} className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
               <h2 className="text-2xl font-semibold text-gray-900">Become a seller</h2>
               <p className="mt-2 text-gray-600">
                 Share a store name and description to upgrade your account to seller mode.
@@ -380,6 +385,21 @@ export default function UserProfile() {
               </p>
             </div>
           )}
+          <div className="mt-6">
+            <button
+              onClick={() => {
+                if (profile?.role === 'seller' || user?.role === 'seller') {
+                  navigate('/design-studio');
+                } else {
+                  sellerSectionRef?.current?.scrollIntoView({ behavior: 'smooth' });
+                  toast('Complete the seller form below to apply and create listings.');
+                }
+              }}
+              className="w-full rounded-full bg-primary px-4 py-3 font-semibold text-white hover:bg-purple-700"
+            >
+              Create Listing
+            </button>
+          </div>
         </aside>
       </div>
     </div>

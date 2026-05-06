@@ -8,6 +8,7 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import UserProfile from './pages/UserProfile';
 import SellerDashboard from './pages/SellerDashboard';
+import DesignStudio from './pages/DesignStudio';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -72,6 +73,14 @@ function App() {
               element={
                 <ProtectedRoute requiredRole="seller">
                   <SellerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/design-studio"
+              element={
+                <ProtectedRoute requiredRole="seller">
+                  <DesignStudio />
                 </ProtectedRoute>
               }
             />
