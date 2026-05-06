@@ -1,45 +1,108 @@
-import { useParams } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import apiClient from '../utils/api';
+
+function formatMoney(value) {
+  const amount = Number(value || 0);
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
 
 export default function GemDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [gem, setGem] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [addingToCart, setAddingToCart] = useState(false);
 
-  const gem = {
-    id,
-    name: 'Ruby',
-    price: 999,
-    image: '💎',
-    description: 'A beautiful precious gemstone with exceptional clarity and color.',
-    seller: 'GemMaster Inc.',
-    rating: 4.8,
-    reviews: 124,
+  useEffect(() => {
+    const fetchGem = async () => {
+      setLoading(true);
+
+      try {
+        const { data } = await apiClient.get(`/gems/${id}`);
+        setGem(data);
+      } catch (error) {
+        toast.error(error.response?.data?.error || 'Failed to load gem');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchGem();
+  }, [id]);
+
+  const handleAddToCart = async () => {
+    setAddingToCart(true);
+
+    try {
+      await apiClient.post('/cart', {
+        gemId: id,
+        quantity,
+      });
+
+      toast.success('Added to cart');
+      navigate('/cart');
+    } catch (error) {
+      if (error.response?.status === 401) {
+        toast.error('Please log in to add items to your cart');
+        navigate('/login');
+        return;
+      }
+
+      toast.error(error.response?.data?.error || 'Could not add item to cart');
+    } finally {
+      setAddingToCart(false);
+    }
   };
 
-  const handleAddToCart = () => {
-    console.log(`Added ${quantity} of ${gem.name} to cart`);
-    // TODO: Implement cart logic
-  };
+  if (loading) {
+    return <div className="max-w-7xl mx-auto px-4 py-16 text-center text-gray-600">Loading gem details...</div>;
+  }
+
+  if (!gem) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-3xl font-bold text-gray-900">Gem not found</h1>
+        <p className="mt-3 text-gray-600">The item you requested may have been removed.</p>
+        <Link to="/" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-purple-700">
+          Back to home
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="text-center">
-          <div className="text-8xl mb-4">{gem.image}</div>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 p-10 text-center shadow-sm">
+          <div>
+            <div className="text-8xl">💎</div>
+            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-primary">{gem.category}</p>
+          </div>
         </div>
 
-        <div>
-          <h1 className="text-4xl font-bold mb-2">{gem.name}</h1>
-          <div className="flex items-center mb-4">
-            <span className="text-yellow-400">⭐ {gem.rating}</span>
-            <span className="text-gray-600 ml-2">({gem.reviews} reviews)</span>
+        <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">{gem.name}</h1>
+          <div className="flex items-center gap-2 mb-4 text-sm text-gray-600">
+            <span className="text-yellow-500">⭐ {Number(gem.rating || 0).toFixed(1)}</span>
+            <span>•</span>
+            <span>{gem.reviews?.length || 0} reviews</span>
           </div>
 
-          <p className="text-3xl font-bold text-primary mb-4">${gem.price}</p>
+          <p className="text-3xl font-bold text-primary mb-4">{formatMoney(gem.price)}</p>
           <p className="text-gray-600 mb-6">{gem.description}</p>
 
-          <div className="bg-gray-100 p-4 rounded-lg mb-6">
-            <p className="text-sm text-gray-600">Seller: <strong>{gem.seller}</strong></p>
+          <div className="bg-gray-50 p-4 rounded-2xl mb-6 border border-gray-100">
+            <p className="text-sm text-gray-600">
+              Seller: <strong>{gem.seller ? `${gem.seller.firstName} ${gem.seller.lastName}` : 'Unknown seller'}</strong>
+            </p>
+            <p className="mt-1 text-sm text-gray-600">Stock: <strong>{gem.stock ?? 'N/A'}</strong></p>
           </div>
 
           <div className="flex items-center gap-4 mb-6">
@@ -49,16 +112,17 @@ export default function GemDetail() {
               min="1" 
               max="10"
               value={quantity}
-              onChange={(e) => setQuantity(parseInt(e.target.value))}
-              className="border rounded px-3 py-2 w-20"
+              onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value || '1', 10)))}
+              className="border rounded-xl px-3 py-2 w-24"
             />
           </div>
 
           <button 
             onClick={handleAddToCart}
-            className="w-full bg-primary text-white py-3 rounded-lg font-bold text-lg hover:bg-purple-700 transition"
+            disabled={addingToCart}
+            className="w-full bg-primary text-white py-3 rounded-full font-bold text-lg hover:bg-purple-700 transition disabled:opacity-60"
           >
-            Add to Cart
+            {addingToCart ? 'Adding...' : 'Add to Cart'}
           </button>
         </div>
       </div>
