@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import apiClient from '../utils/api';
 
@@ -15,6 +15,8 @@ function formatMoney(value) {
 export default function Home() {
   const [gems, setGems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [addingId, setAddingId] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchGems = async () => {
@@ -31,6 +33,26 @@ export default function Home() {
 
     fetchGems();
   }, []);
+
+  const handleAddToCart = async (gemId) => {
+    setAddingId(gemId);
+
+    try {
+      await apiClient.post('/cart', { gemId, quantity: 1 });
+      toast.success('Added to cart');
+      navigate('/cart');
+    } catch (error) {
+      if (error.response?.status === 401) {
+        toast.error('Please log in to add items to your cart');
+        navigate('/login');
+        return;
+      }
+
+      toast.error(error.response?.data?.error || 'Could not add item to cart');
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   if (loading) {
     return <div className="text-center py-12 text-gray-600">Loading gems...</div>;
@@ -50,28 +72,38 @@ export default function Home() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {gems.map((gem) => (
-          <Link 
-            key={gem.id}
-            to={`/gem/${gem.id}`}
-            className="group overflow-hidden rounded-3xl border border-gray-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-          >
-            <div className="flex h-36 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 text-6xl">
-              💎
-            </div>
-            <div className="mt-4">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-xl font-semibold text-gray-900">{gem.name}</h3>
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
-                  {gem.category}
-                </span>
-              </div>
-              <p className="mt-2 line-clamp-2 text-sm text-gray-600">{gem.description}</p>
-              <p className="mt-4 text-lg font-bold text-primary">{formatMoney(gem.price)}</p>
-              <p className="mt-1 text-sm text-gray-500">Stock: {gem.stock ?? 'N/A'}</p>
-            </div>
-          </Link>
-        ))}
+          {gems.map((gem) => (
+            <article
+              key={gem.id}
+              className="group overflow-hidden rounded-3xl border border-gray-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+            >
+              <Link to={`/gem/${gem.id}`} className="block">
+                <div className="flex h-36 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 text-6xl">
+                  💎
+                </div>
+                <div className="mt-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-xl font-semibold text-gray-900">{gem.name}</h3>
+                    <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
+                      {gem.category}
+                    </span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm text-gray-600">{gem.description}</p>
+                  <p className="mt-4 text-lg font-bold text-primary">{formatMoney(gem.price)}</p>
+                  <p className="mt-1 text-sm text-gray-500">Stock: {gem.stock ?? 'N/A'}</p>
+                </div>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => handleAddToCart(gem.id)}
+                disabled={addingId === gem.id}
+                className="mt-4 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {addingId === gem.id ? 'Adding...' : 'Add to cart'}
+              </button>
+            </article>
+          ))}
         </div>
       )}
     </div>
