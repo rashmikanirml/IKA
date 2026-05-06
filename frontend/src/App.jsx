@@ -34,7 +34,7 @@ function App() {
   return (
     <Router>
       <div className="flex flex-col min-h-screen">
-        {user && <Header />}
+        <Header />
         <main className="flex-grow">
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -83,7 +83,7 @@ function App() {
             />
           </Routes>
         </main>
-        {user && <Footer />}
+        <Footer />
       </div>
     </Router>
   );
