@@ -1,26 +1,19 @@
-// Auth Routes (To be implemented)
 const express = require('express');
 const router = express.Router();
+const { register, login, getCurrentUser, logout } = require('../controllers/authController');
+const { authenticate } = require('../middleware/auth');
 const { validateUserRegister } = require('../middleware/validation');
 
 // Register
-router.post('/register', validateUserRegister, (req, res) => {
-  res.status(201).json({ message: 'Register - to be implemented' });
-});
+router.post('/register', validateUserRegister, register);
 
 // Login
-router.post('/login', (req, res) => {
-  res.json({ message: 'Login - to be implemented' });
-});
+router.post('/login', login);
+
+// Get current user
+router.get('/me', authenticate, getCurrentUser);
 
 // Logout
-router.post('/logout', (req, res) => {
-  res.json({ message: 'Logout - to be implemented' });
-});
-
-// Refresh Token
-router.post('/refresh', (req, res) => {
-  res.json({ message: 'Refresh token - to be implemented' });
-});
+router.post('/logout', authenticate, logout);
 
 module.exports = router;

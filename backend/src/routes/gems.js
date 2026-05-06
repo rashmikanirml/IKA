@@ -1,32 +1,22 @@
-// Gem Routes (To be implemented)
 const express = require('express');
 const router = express.Router();
-const { authenticate } = require('../middleware/auth');
+const { getGems, getGemById, createGem, updateGem, deleteGem } = require('../controllers/gemController');
+const { authenticate, authorize } = require('../middleware/auth');
 const { validateGemCreate } = require('../middleware/validation');
 
 // GET all gems
-router.get('/', (req, res) => {
-  res.json({ message: 'Get all gems - to be implemented' });
-});
+router.get('/', getGems);
 
 // GET gem by ID
-router.get('/:id', (req, res) => {
-  res.json({ message: 'Get gem details - to be implemented' });
-});
+router.get('/:id', getGemById);
 
 // CREATE gem (Seller only)
-router.post('/', authenticate, validateGemCreate, (req, res) => {
-  res.status(201).json({ message: 'Create gem - to be implemented' });
-});
+router.post('/', authenticate, authorize(['seller', 'admin']), validateGemCreate, createGem);
 
 // UPDATE gem
-router.put('/:id', authenticate, (req, res) => {
-  res.json({ message: 'Update gem - to be implemented' });
-});
+router.put('/:id', authenticate, authorize(['seller', 'admin']), updateGem);
 
 // DELETE gem
-router.delete('/:id', authenticate, (req, res) => {
-  res.status(204).send();
-});
+router.delete('/:id', authenticate, authorize(['seller', 'admin']), deleteGem);
 
 module.exports = router;

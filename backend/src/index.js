@@ -33,12 +33,12 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'IKA Backend is running!', timestamp: new Date() });
 });
 
-// Routes (to be added)
-// app.use('/api/auth', require('./routes/auth'));
-// app.use('/api/gems', require('./routes/gems'));
-// app.use('/api/users', require('./routes/users'));
-// app.use('/api/cart', require('./routes/cart'));
-// app.use('/api/orders', require('./routes/orders'));
+// API Routes
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/gems', require('./routes/gems'));
+app.use('/api/users', require('./routes/users'));
+app.use('/api/cart', require('./routes/cart'));
+app.use('/api/orders', require('./routes/orders'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

@@ -1,26 +1,21 @@
-// Cart Routes (To be implemented)
 const express = require('express');
 const router = express.Router();
+const { getCart, addToCart, updateCartItem, removeFromCart, clearCart } = require('../controllers/cartController');
 const { authenticate } = require('../middleware/auth');
 
 // GET cart
-router.get('/', authenticate, (req, res) => {
-  res.json({ message: 'Get cart - to be implemented' });
-});
+router.get('/', authenticate, getCart);
 
 // ADD to cart
-router.post('/', authenticate, (req, res) => {
-  res.status(201).json({ message: 'Add to cart - to be implemented' });
-});
+router.post('/', authenticate, addToCart);
 
 // UPDATE cart item
-router.put('/:itemId', authenticate, (req, res) => {
-  res.json({ message: 'Update cart item - to be implemented' });
-});
+router.put('/:gemId', authenticate, updateCartItem);
 
 // DELETE from cart
-router.delete('/:itemId', authenticate, (req, res) => {
-  res.status(204).send();
-});
+router.delete('/:gemId', authenticate, removeFromCart);
+
+// CLEAR cart
+router.delete('/', authenticate, clearCart);
 
 module.exports = router;

@@ -1,21 +1,18 @@
-// User Routes (To be implemented)
 const express = require('express');
 const router = express.Router();
+const { getUserProfile, updateUserProfile, changePassword, applyForSeller } = require('../controllers/userController');
 const { authenticate } = require('../middleware/auth');
 
 // GET user profile
-router.get('/profile', authenticate, (req, res) => {
-  res.json({ message: 'Get profile - to be implemented' });
-});
+router.get('/profile', authenticate, getUserProfile);
 
 // UPDATE user profile
-router.put('/profile', authenticate, (req, res) => {
-  res.json({ message: 'Update profile - to be implemented' });
-});
+router.put('/profile', authenticate, updateUserProfile);
 
-// GET user orders
-router.get('/orders', authenticate, (req, res) => {
-  res.json({ message: 'Get user orders - to be implemented' });
-});
+// Change password
+router.put('/change-password', authenticate, changePassword);
+
+// Apply for seller status
+router.post('/apply-seller', authenticate, applyForSeller);
 
 module.exports = router;
