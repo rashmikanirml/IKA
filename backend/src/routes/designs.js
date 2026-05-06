@@ -19,8 +19,11 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-// POST /api/designs/suggest - upload stone and receive design suggestions
+// POST /api/designs/suggest - upload stone and receive design suggestions (mock)
 router.post('/suggest', authenticate, authorize(['seller','admin']), upload.single('stoneImage'), designController.suggestDesigns);
+
+// POST /api/designs/generate - upload stone and generate designs using external AI (Replicate)
+router.post('/generate', authenticate, authorize(['seller','admin']), upload.single('stoneImage'), designController.generateDesigns);
 
 // POST /api/designs/publish - publish selected design as a Gem
 router.post('/publish', authenticate, authorize(['seller','admin']), designController.publishDesign);

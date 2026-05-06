@@ -26,11 +26,19 @@ export default function DesignStudio() {
     fd.append('stoneImage', stoneFile);
 
     try {
-      const { data } = await apiClient.post('/designs/suggest', fd);
+      // Prefer server-side AI generation endpoint which falls back if not configured
+      const { data } = await apiClient.post('/designs/generate', fd);
       setSuggestions(data.suggestions || []);
       toast.success('Design suggestions generated');
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Could not generate suggestions');
+      // fallback to old suggest endpoint if present or show error
+      try {
+        const { data } = await apiClient.post('/designs/suggest', fd);
+        setSuggestions(data.suggestions || []);
+        toast.success('Design suggestions generated (fallback)');
+      } catch (e) {
+        toast.error(err.response?.data?.error || 'Could not generate suggestions');
+      }
     } finally {
       setLoading(false);
     }
