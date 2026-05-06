@@ -12,6 +12,7 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { useAuthStore } from './store';
+import { Toaster } from 'react-hot-toast';
 
 // Protected route component
 function ProtectedRoute({ children, requiredRole = null }) {
@@ -34,6 +35,7 @@ function App() {
   return (
     <Router>
       <div className="flex flex-col min-h-screen">
+        <Toaster position="top-center" reverseOrder={false} />
         <Header />
         <main className="flex-grow">
           <Routes>

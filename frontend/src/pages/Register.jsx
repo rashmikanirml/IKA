@@ -14,6 +14,8 @@ export default function Register() {
     phone: '',
   });
   const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [statusType, setStatusType] = useState('');
   const navigate = useNavigate();
   const { login } = useAuthStore();
 
@@ -23,20 +25,31 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusMessage('');
+    setStatusType('');
 
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
-      toast.error('Passwords do not match');
+      const message = 'Passwords do not match';
+      toast.error(message);
+      setStatusMessage(message);
+      setStatusType('error');
       return;
     }
 
     if (formData.password.length < 6) {
-      toast.error('Password must be at least 6 characters long');
+      const message = 'Password must be at least 6 characters long';
+      toast.error(message);
+      setStatusMessage(message);
+      setStatusType('error');
       return;
     }
 
     if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim()) {
-      toast.error('First name, last name, and email are required');
+      const message = 'First name, last name, and email are required';
+      toast.error(message);
+      setStatusMessage(message);
+      setStatusType('error');
       return;
     }
 
@@ -53,17 +66,26 @@ export default function Register() {
 
       localStorage.setItem('token', response.data.token);
       login(response.data.user, response.data.token);
-      toast.success('Registration successful!');
+      const message = 'Registration successful!';
+      toast.success(message);
+      setStatusMessage(message);
+      setStatusType('success');
       navigate('/');
     } catch (error) {
       const apiError = error.response?.data;
 
       if (Array.isArray(apiError?.errors) && apiError.errors.length > 0) {
-        toast.error(apiError.errors[0]?.msg || 'Please check the form fields');
+        const message = apiError.errors[0]?.msg || 'Please check the form fields';
+        toast.error(message);
+        setStatusMessage(message);
+        setStatusType('error');
         return;
       }
 
-      toast.error(apiError?.error || 'Registration failed');
+      const message = apiError?.error || 'Registration failed';
+      toast.error(message);
+      setStatusMessage(message);
+      setStatusType('error');
     } finally {
       setLoading(false);
     }
@@ -173,6 +195,18 @@ export default function Register() {
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
+
+        {statusMessage && (
+          <div
+            className={`mt-4 rounded-lg px-4 py-3 text-sm font-medium ${
+              statusType === 'success'
+                ? 'bg-green-50 text-green-700 border border-green-200'
+                : 'bg-red-50 text-red-700 border border-red-200'
+            }`}
+          >
+            {statusMessage}
+          </div>
+        )}
 
         <div className="mt-6 text-center">
           <p className="text-gray-600">
