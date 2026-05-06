@@ -22,6 +22,7 @@ const validateGemCreate = [
   body('price').isFloat({ min: 0 }),
   body('weight').isFloat({ min: 0 }),
   body('category').isIn(['precious', 'semi-precious', 'synthetic', 'organic']),
+  body('images').optional(),
   validateRequest,
 ];
 

@@ -78,8 +78,12 @@ export default function Home() {
               className="group overflow-hidden rounded-3xl border border-gray-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
             >
               <Link to={`/gem/${gem.id}`} className="block">
-                <div className="flex h-36 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 text-6xl">
-                  💎
+                <div className="flex h-36 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 text-6xl">
+                  {gem.images?.[0] ? (
+                    <img src={gem.images[0]} alt={gem.name} className="h-full w-full object-cover" />
+                  ) : (
+                    '💎'
+                  )}
                 </div>
                 <div className="mt-4">
                   <div className="flex items-start justify-between gap-3">

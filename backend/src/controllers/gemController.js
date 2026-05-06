@@ -67,7 +67,21 @@ const getGemById = async (req, res) => {
 // Create gem (Seller only)
 const createGem = async (req, res) => {
   try {
-    const { name, description, category, price, weight, color, clarity, stock, certificateNumber, origin } = req.body;
+    const {
+      name,
+      description,
+      category,
+      price,
+      weight,
+      color,
+      clarity,
+      stock,
+      certificateNumber,
+      origin,
+      images,
+      treatmentInfo,
+      originalPrice,
+    } = req.body;
 
     // Validate required fields
     if (!name || !description || !category || !price || !weight) {
@@ -79,12 +93,19 @@ const createGem = async (req, res) => {
       description,
       category,
       price,
+      originalPrice: originalPrice || null,
       weight,
       color,
       clarity,
       stock: stock || 1,
       certificateNumber,
       origin,
+      treatmentInfo,
+      images: Array.isArray(images)
+        ? images.filter(Boolean)
+        : typeof images === 'string'
+          ? images.split(/[\n,]/).map((image) => image.trim()).filter(Boolean)
+          : [],
       sellerId: req.user.id,
     });
 

@@ -80,9 +80,13 @@ export default function GemDetail() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div className="flex items-center justify-center rounded-3xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 p-10 text-center shadow-sm">
+        <div className="flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-primary/10 via-white to-secondary/10 p-10 text-center shadow-sm">
           <div>
-            <div className="text-8xl">💎</div>
+            {gem.images?.[0] ? (
+              <img src={gem.images[0]} alt={gem.name} className="max-h-[420px] w-full rounded-2xl object-cover" />
+            ) : (
+              <div className="text-8xl">💎</div>
+            )}
             <p className="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-primary">{gem.category}</p>
           </div>
         </div>
