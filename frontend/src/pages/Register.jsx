@@ -30,6 +30,16 @@ export default function Register() {
       return;
     }
 
+    if (formData.password.length < 6) {
+      toast.error('Password must be at least 6 characters long');
+      return;
+    }
+
+    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim()) {
+      toast.error('First name, last name, and email are required');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -46,7 +56,14 @@ export default function Register() {
       toast.success('Registration successful!');
       navigate('/');
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Registration failed');
+      const apiError = error.response?.data;
+
+      if (Array.isArray(apiError?.errors) && apiError.errors.length > 0) {
+        toast.error(apiError.errors[0]?.msg || 'Please check the form fields');
+        return;
+      }
+
+      toast.error(apiError?.error || 'Registration failed');
     } finally {
       setLoading(false);
     }
