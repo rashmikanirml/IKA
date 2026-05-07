@@ -8,9 +8,16 @@ const getGems = async (req, res) => {
     const offset = (page - 1) * limit;
     const category = req.query.category;
     const search = req.query.search;
+    const minPrice = req.query.minPrice ? parseFloat(req.query.minPrice) : null;
+    const maxPrice = req.query.maxPrice ? parseFloat(req.query.maxPrice) : null;
+    const sellerId = req.query.sellerId;
 
     let where = { isActive: true };
     if (category) where.category = category;
+    if (minPrice !== null) where.price = { ...where.price, [require('sequelize').Op.gte]: minPrice };
+    if (maxPrice !== null) where.price = { ...where.price, [require('sequelize').Op.lte]: maxPrice };
+    if (sellerId) where.sellerId = sellerId;
+
     if (search) {
       where = {
         ...where,

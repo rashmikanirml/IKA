@@ -12,6 +12,14 @@ function formatMoney(value) {
   }).format(amount);
 }
 
+function formatDate(dateString) {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 export default function GemDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -19,33 +27,79 @@ export default function GemDetail() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [averageRating, setAverageRating] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  
+  // Review form state
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [inWishlist, setInWishlist] = useState(false);
 
   useEffect(() => {
-    const fetchGem = async () => {
-      setLoading(true);
-
-      try {
-        const { data } = await apiClient.get(`/gems/${id}`);
-        setGem(data);
-      } catch (error) {
-        toast.error(error.response?.data?.error || 'Failed to load gem');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchGem();
+    fetchReviews();
   }, [id]);
+
+  const fetchGem = async () => {
+    setLoading(true);
+    try {
+      const { data } = await apiClient.get(`/gems/${id}`);
+      setGem(data);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to load gem');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchReviews = async () => {
+    setReviewsLoading(true);
+    try {
+      const { data } = await apiClient.get(`/reviews/gem/${id}`);
+      setReviews(data.reviews || []);
+      setAverageRating(parseFloat(data.averageRating) || 0);
+    } catch (error) {
+      console.error('Failed to load reviews');
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  const checkWishlist = async () => {
+    try {
+      const { data } = await apiClient.get(`/wishlist/check/${id}`);
+      setInWishlist(data.inWishlist);
+    } catch (error) {
+      // Ignore errors (user might not be logged in)
+    }
+  };
+
+  const toggleWishlist = async () => {
+    try {
+      if (inWishlist) {
+        await apiClient.delete(`/wishlist/${id}`);
+        setInWishlist(false);
+        toast.success('Removed from wishlist');
+      } else {
+        await apiClient.post('/wishlist', { gemId: id });
+        setInWishlist(true);
+        toast.success('Added to wishlist');
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        navigate('/login');
+        return;
+      }
+      toast.error(error.response?.data?.error || 'Failed to update wishlist');
+    }
+  };
 
   const handleAddToCart = async () => {
     setAddingToCart(true);
-
     try {
-      await apiClient.post('/cart', {
-        gemId: id,
-        quantity,
-      });
-
+      await apiClient.post('/cart', { gemId: id, quantity });
       toast.success('Added to cart');
       navigate('/cart');
     } catch (error) {
@@ -54,10 +108,36 @@ export default function GemDetail() {
         navigate('/login');
         return;
       }
-
       toast.error(error.response?.data?.error || 'Could not add item to cart');
     } finally {
       setAddingToCart(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!reviewForm.title || !reviewForm.comment) {
+      toast.error('Please fill in all fields');
+      return;
+    }
+
+    setSubmittingReview(true);
+    try {
+      await apiClient.post('/reviews', {
+        gemId: id,
+        ...reviewForm,
+      });
+      toast.success('Review submitted successfully');
+      setReviewForm({ rating: 5, title: '', comment: '' });
+      setShowReviewForm(false);
+      fetchReviews();
+    } catch (error) {
+      if (error.response?.status === 401) {
+        navigate('/login');
+        return;
+      }
+      toast.error(error.response?.data?.error || 'Failed to submit review');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -92,11 +172,21 @@ export default function GemDetail() {
         </div>
 
         <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">{gem.name}</h1>
-          <div className="flex items-center gap-2 mb-4 text-sm text-gray-600">
-            <span className="text-yellow-500">⭐ {Number(gem.rating || 0).toFixed(1)}</span>
-            <span>•</span>
-            <span>{gem.reviews?.length || 0} reviews</span>
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h1 className="text-4xl font-bold text-gray-900 mb-2">{gem.name}</h1>
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <span className="text-yellow-500">⭐ {averageRating.toFixed(1)}</span>
+                <span>•</span>
+                <span>{reviews.length} reviews</span>
+              </div>
+            </div>
+            <button
+              onClick={toggleWishlist}
+              className="text-3xl transition hover:scale-110"
+            >
+              {inWishlist ? '❤️' : '🤍'}
+            </button>
           </div>
 
           <p className="text-3xl font-bold text-primary mb-4">{formatMoney(gem.price)}</p>
@@ -129,6 +219,97 @@ export default function GemDetail() {
             {addingToCart ? 'Adding...' : 'Add to Cart'}
           </button>
         </div>
+      </div>
+
+      {/* Reviews Section */}
+      <div className="mt-16">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-gray-900">Customer Reviews</h2>
+          <button
+            onClick={() => setShowReviewForm(!showReviewForm)}
+            className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+          >
+            {showReviewForm ? 'Cancel' : 'Write a Review'}
+          </button>
+        </div>
+
+        {/* Review Form */}
+        {showReviewForm && (
+          <div className="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <h3 className="text-lg font-semibold mb-4">Share your experience</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold mb-2">Rating</label>
+                <select
+                  value={reviewForm.rating}
+                  onChange={(e) => setReviewForm({ ...reviewForm, rating: parseInt(e.target.value) })}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                >
+                  {[1, 2, 3, 4, 5].map((num) => (
+                    <option key={num} value={num}>{num} Star{num !== 1 ? 's' : ''}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Title</label>
+                <input
+                  type="text"
+                  placeholder="e.g., Beautiful gem, great quality"
+                  value={reviewForm.title}
+                  onChange={(e) => setReviewForm({ ...reviewForm, title: e.target.value })}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Review</label>
+                <textarea
+                  placeholder="Share your thoughts about this gem"
+                  rows="4"
+                  value={reviewForm.comment}
+                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                />
+              </div>
+              <button
+                onClick={handleSubmitReview}
+                disabled={submittingReview}
+                className="w-full rounded-full bg-primary px-4 py-2 font-semibold text-white hover:bg-purple-700 disabled:opacity-60"
+              >
+                {submittingReview ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Reviews List */}
+        {reviewsLoading ? (
+          <div className="text-center text-gray-600">Loading reviews...</div>
+        ) : reviews.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-gray-200 bg-white p-8 text-center text-gray-600">
+            No reviews yet. Be the first to review this gem!
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {reviews.map((review) => (
+              <div key={review.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <p className="font-semibold text-gray-900">{review.User?.username || 'Anonymous'}</p>
+                    <p className="text-sm text-gray-600">{formatDate(review.createdAt)}</p>
+                  </div>
+                  <div className="text-lg">
+                    {'⭐'.repeat(review.rating)}
+                  </div>
+                </div>
+                <h4 className="font-semibold text-gray-900 mb-1">{review.title}</h4>
+                <p className="text-gray-600 text-sm">{review.comment}</p>
+                {review.isVerifiedPurchase && (
+                  <p className="mt-2 text-xs text-green-600">✓ Verified Purchase</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

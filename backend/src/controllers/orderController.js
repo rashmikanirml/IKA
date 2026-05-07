@@ -10,6 +10,13 @@ const getOrders = async (req, res) => {
   try {
     const orders = await Order.findAll({
       where: { buyerId: req.user.id },
+      include: [
+        {
+          model: Gem,
+          as: 'gems',
+          attributes: ['id', 'name', 'images', 'price'],
+        },
+      ],
       order: [['createdAt', 'DESC']],
     });
 

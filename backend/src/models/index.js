@@ -18,6 +18,7 @@ const Gem = require('./Gem')(sequelize);
 const Order = require('./Order')(sequelize);
 const Cart = require('./Cart')(sequelize);
 const Review = require('./Review')(sequelize);
+const Wishlist = require('./Wishlist')(sequelize);
 
 // Define associations
 User.hasMany(Gem, { foreignKey: 'sellerId', as: 'gems' });
@@ -35,6 +36,12 @@ Review.belongsTo(Gem, { foreignKey: 'gemId' });
 User.hasMany(Review, { foreignKey: 'userId', as: 'reviews' });
 Review.belongsTo(User, { foreignKey: 'userId' });
 
+User.hasMany(Wishlist, { foreignKey: 'userId', as: 'wishlist' });
+Wishlist.belongsTo(User, { foreignKey: 'userId' });
+
+Gem.hasMany(Wishlist, { foreignKey: 'gemId', as: 'wishlistItems' });
+Wishlist.belongsTo(Gem, { foreignKey: 'gemId' });
+
 module.exports = {
   sequelize,
   User,
@@ -42,4 +49,5 @@ module.exports = {
   Order,
   Cart,
   Review,
+  Wishlist,
 };

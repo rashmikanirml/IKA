@@ -39,6 +39,8 @@ app.use('/api/gems', require('./routes/gems'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/cart', require('./routes/cart'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/reviews', require('./routes/reviews'));
+app.use('/api/wishlist', require('./routes/wishlist'));
 // Serve uploaded assets
 const path = require('path');
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));

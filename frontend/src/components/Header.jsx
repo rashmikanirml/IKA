@@ -29,6 +29,12 @@ export default function Header() {
 
           {user ? (
             <>
+              <Link to="/wishlist" className="hover:opacity-80 transition">
+                ❤️ Wishlist
+              </Link>
+              <Link to="/orders" className="hover:opacity-80 transition">
+                Orders
+              </Link>
               <Link to="/profile" className="hover:opacity-80 transition">
                 {user.firstName}
               </Link>
@@ -85,6 +91,12 @@ export default function Header() {
           </Link>
           {user ? (
             <>
+              <Link to="/wishlist" className="block py-2 hover:bg-opacity-30">
+                ❤️ Wishlist
+              </Link>
+              <Link to="/orders" className="block py-2 hover:bg-opacity-30">
+                Orders
+              </Link>
               <Link to="/profile" className="block py-2 hover:bg-opacity-30">
                 Profile ({user.firstName})
               </Link>
