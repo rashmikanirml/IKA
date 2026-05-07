@@ -10,17 +10,34 @@ const getOrders = async (req, res) => {
   try {
     const orders = await Order.findAll({
       where: { buyerId: req.user.id },
-      include: [
-        {
-          model: Gem,
-          as: 'gems',
-          attributes: ['id', 'name', 'images', 'price'],
-        },
-      ],
       order: [['createdAt', 'DESC']],
     });
 
-    res.json(orders);
+    // Enrich orders with gem details
+    const enrichedOrders = await Promise.all(
+      orders.map(async (order) => {
+        const orderData = order.toJSON();
+        
+        if (orderData.items && Array.isArray(orderData.items)) {
+          const itemsWithDetails = await Promise.all(
+            orderData.items.map(async (item) => {
+              const gem = await Gem.findByPk(item.gemId, {
+                attributes: ['id', 'name', 'images', 'price'],
+              });
+              return {
+                ...item,
+                gem,
+              };
+            })
+          );
+          orderData.gems = itemsWithDetails.map((item) => item.gem).filter(Boolean);
+        }
+
+        return orderData;
+      })
+    );
+
+    res.json(enrichedOrders);
   } catch (error) {
     console.error('Get orders error:', error);
     res.status(500).json({ error: error.message });

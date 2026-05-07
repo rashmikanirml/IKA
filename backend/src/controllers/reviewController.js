@@ -35,17 +35,21 @@ exports.createReview = async (req, res) => {
 
     // Check if user has purchased this gem
     const { Order } = require('../models');
-    const purchasedOrder = await Order.findOne({
+    const purchasedOrders = await Order.findAll({
       where: { buyerId: userId },
-      include: [
-        {
-          model: Gem,
-          where: { id: gemId },
-        },
-      ],
     });
 
-    if (!purchasedOrder) {
+    let hasPurchased = false;
+    for (const order of purchasedOrders) {
+      if (order.items && Array.isArray(order.items)) {
+        if (order.items.some((item) => item.gemId === gemId)) {
+          hasPurchased = true;
+          break;
+        }
+      }
+    }
+
+    if (!hasPurchased) {
       return res.status(403).json({ error: 'Can only review purchased gems' });
     }
 

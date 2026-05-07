@@ -1,17 +1,17 @@
 const router = require('express').Router();
-const { auth } = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
 const reviewController = require('../controllers/reviewController');
 
 // Get reviews for a gem (public)
 router.get('/gem/:gemId', reviewController.getReviewsByGem);
 
 // Create review (authenticated)
-router.post('/', auth, reviewController.createReview);
+router.post('/', authenticate, reviewController.createReview);
 
 // Update review (authenticated)
-router.put('/:reviewId', auth, reviewController.updateReview);
+router.put('/:reviewId', authenticate, reviewController.updateReview);
 
 // Delete review (authenticated)
-router.delete('/:reviewId', auth, reviewController.deleteReview);
+router.delete('/:reviewId', authenticate, reviewController.deleteReview);
 
 module.exports = router;
