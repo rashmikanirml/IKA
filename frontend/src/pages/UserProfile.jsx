@@ -3,6 +3,21 @@ import toast from 'react-hot-toast';
 import apiClient from '../utils/api';
 import { useAuthStore } from '../store';
 import { useNavigate } from 'react-router-dom';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 
 export default function UserProfile() {
   const { user, login } = useAuthStore();
@@ -11,6 +26,9 @@ export default function UserProfile() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [savingSeller, setSavingSeller] = useState(false);
+  const [sellerAnalytics, setSellerAnalytics] = useState(null);
+  const [orderAnalytics, setOrderAnalytics] = useState(null);
+  const [loadingAnalytics, setLoadingAnalytics] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     firstName: '',
@@ -66,7 +84,34 @@ export default function UserProfile() {
 
   useEffect(() => {
     loadProfile();
+    loadAnalytics();
   }, []);
+
+  const loadAnalytics = async () => {
+    try {
+      setLoadingAnalytics(true);
+      
+      // Load seller analytics if user is seller
+      if (user?.role === 'seller') {
+        try {
+          const { data } = await apiClient.get('/analytics/seller');
+          setSellerAnalytics(data);
+        } catch (error) {
+          console.error('Failed to load seller analytics');
+        }
+      }
+
+      // Load order analytics for all users
+      try {
+        const { data } = await apiClient.get('/analytics/orders');
+        setOrderAnalytics(data);
+      } catch (error) {
+        console.error('Failed to load order analytics');
+      }
+    } finally {
+      setLoadingAnalytics(false);
+    }
+  };
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target;
@@ -402,6 +447,124 @@ export default function UserProfile() {
           </div>
         </aside>
       </div>
+
+      {/* Analytics Section */}
+      {!loadingAnalytics && (
+        <div className="mt-16 space-y-8">
+          {/* Seller Analytics */}
+          {(profile?.role === 'seller' || user?.role === 'seller') && sellerAnalytics && (
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold text-gray-900">Seller Analytics</h2>
+              
+              {/* Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <p className="text-sm text-gray-600">Total Sales</p>
+                  <p className="text-3xl font-bold text-primary mt-2">{sellerAnalytics.totalSales}</p>
+                </div>
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <p className="text-sm text-gray-600">Total Revenue</p>
+                  <p className="text-3xl font-bold text-secondary mt-2">${sellerAnalytics.totalRevenue}</p>
+                </div>
+              </div>
+
+              {/* Top Products */}
+              {sellerAnalytics.topProducts && sellerAnalytics.topProducts.length > 0 && (
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <h3 className="font-semibold text-gray-900 mb-4">Top Selling Products</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={sellerAnalytics.topProducts}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="sales" fill="#a78bfa" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Sales by Date */}
+              {sellerAnalytics.salesByDate && sellerAnalytics.salesByDate.length > 0 && (
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <h3 className="font-semibold text-gray-900 mb-4">Sales Trend (Last 30 Days)</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={sellerAnalytics.salesByDate}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line type="monotone" dataKey="sales" stroke="#a78bfa" strokeWidth={2} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Buyer Order Analytics */}
+          {orderAnalytics && (
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold text-gray-900">Order Analytics</h2>
+
+              {/* Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <p className="text-sm text-gray-600">Total Orders</p>
+                  <p className="text-3xl font-bold text-primary mt-2">{orderAnalytics.totalOrders}</p>
+                </div>
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <p className="text-sm text-gray-600">Total Spent</p>
+                  <p className="text-3xl font-bold text-secondary mt-2">${orderAnalytics.totalSpent}</p>
+                </div>
+              </div>
+
+              {/* Orders by Date */}
+              {orderAnalytics.ordersByDate && orderAnalytics.ordersByDate.length > 0 && (
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <h3 className="font-semibold text-gray-900 mb-4">Orders Over Time (Last 90 Days)</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={orderAnalytics.ordersByDate}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line type="monotone" dataKey="orders" stroke="#06b6d4" strokeWidth={2} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Status Breakdown */}
+              {orderAnalytics.statusBreakdown && orderAnalytics.statusBreakdown.length > 0 && (
+                <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                  <h3 className="font-semibold text-gray-900 mb-4">Order Status Breakdown</h3>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={orderAnalytics.statusBreakdown}
+                        dataKey="count"
+                        nameKey="status"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        label
+                      >
+                        {orderAnalytics.statusBreakdown.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={['#a78bfa', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'][index % 5]} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
