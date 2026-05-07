@@ -55,6 +55,44 @@ export default function UserProfile() {
   const sellerSectionRef = useRef(null);
   const navigate = useNavigate();
 
+  // Demo data toggle for showing sample analytics when real data is missing
+  const [useDemoData, setUseDemoData] = useState(true);
+
+  const sellerDemoAnalytics = {
+    totalSales: 12,
+    totalRevenue: '3,450.00',
+    topProducts: [
+      { name: 'Amethyst Ring', sales: 5 },
+      { name: 'Sapphire Pendant', sales: 4 },
+      { name: 'Emerald Earrings', sales: 3 },
+    ],
+    salesByDate: [
+      { date: '2026-04-08', sales: 1 },
+      { date: '2026-04-12', sales: 2 },
+      { date: '2026-04-20', sales: 4 },
+      { date: '2026-04-28', sales: 5 },
+    ],
+  };
+
+  const orderDemoAnalytics = {
+    totalOrders: 8,
+    totalSpent: '1,240.00',
+    ordersByDate: [
+      { date: '2026-02-01', orders: 1 },
+      { date: '2026-03-05', orders: 2 },
+      { date: '2026-03-28', orders: 3 },
+      { date: '2026-04-18', orders: 2 },
+    ],
+    statusBreakdown: [
+      { status: 'completed', count: 5 },
+      { status: 'pending', count: 1 },
+      { status: 'canceled', count: 2 },
+    ],
+  };
+
+  const effectiveSellerAnalytics = useDemoData ? sellerDemoAnalytics : sellerAnalytics;
+  const effectiveOrderAnalytics = useDemoData ? orderDemoAnalytics : orderAnalytics;
+
   const loadProfile = async () => {
     setLoading(true);
 
@@ -82,11 +120,6 @@ export default function UserProfile() {
     }
   };
 
-  useEffect(() => {
-    loadProfile();
-    loadAnalytics();
-  }, []);
-
   const loadAnalytics = async () => {
     try {
       setLoadingAnalytics(true);
@@ -112,6 +145,11 @@ export default function UserProfile() {
       setLoadingAnalytics(false);
     }
   };
+
+  useEffect(() => {
+    loadProfile();
+    loadAnalytics();
+  }, []);
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target;
@@ -449,10 +487,23 @@ export default function UserProfile() {
       </div>
 
       {/* Analytics Section */}
-      {!loadingAnalytics && (
+          {/* Demo data toggle */}
+          <div className="mt-6">
+            <label className="inline-flex items-center space-x-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                className="h-4 w-4"
+                checked={useDemoData}
+                onChange={() => setUseDemoData((v) => !v)}
+              />
+              <span>Show demo analytics data</span>
+            </label>
+          </div>
+
+          {!loadingAnalytics && (
         <div className="mt-16 space-y-8">
           {/* Seller Analytics */}
-          {(profile?.role === 'seller' || user?.role === 'seller') && sellerAnalytics && (
+          {(profile?.role === 'seller' || user?.role === 'seller') && effectiveSellerAnalytics && (
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-gray-900">Seller Analytics</h2>
               
@@ -460,20 +511,20 @@ export default function UserProfile() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <p className="text-sm text-gray-600">Total Sales</p>
-                  <p className="text-3xl font-bold text-primary mt-2">{sellerAnalytics.totalSales}</p>
+                  <p className="text-3xl font-bold text-primary mt-2">{effectiveSellerAnalytics.totalSales}</p>
                 </div>
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <p className="text-sm text-gray-600">Total Revenue</p>
-                  <p className="text-3xl font-bold text-secondary mt-2">${sellerAnalytics.totalRevenue}</p>
+                  <p className="text-3xl font-bold text-secondary mt-2">${effectiveSellerAnalytics.totalRevenue}</p>
                 </div>
               </div>
 
               {/* Top Products */}
-              {sellerAnalytics.topProducts && sellerAnalytics.topProducts.length > 0 && (
+              {effectiveSellerAnalytics.topProducts && effectiveSellerAnalytics.topProducts.length > 0 && (
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <h3 className="font-semibold text-gray-900 mb-4">Top Selling Products</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={sellerAnalytics.topProducts}>
+                    <BarChart data={effectiveSellerAnalytics.topProducts}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" />
                       <YAxis />
@@ -485,11 +536,11 @@ export default function UserProfile() {
               )}
 
               {/* Sales by Date */}
-              {sellerAnalytics.salesByDate && sellerAnalytics.salesByDate.length > 0 && (
+              {effectiveSellerAnalytics.salesByDate && effectiveSellerAnalytics.salesByDate.length > 0 && (
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <h3 className="font-semibold text-gray-900 mb-4">Sales Trend (Last 30 Days)</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={sellerAnalytics.salesByDate}>
+                    <LineChart data={effectiveSellerAnalytics.salesByDate}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="date" />
                       <YAxis />
@@ -504,7 +555,7 @@ export default function UserProfile() {
           )}
 
           {/* Buyer Order Analytics */}
-          {orderAnalytics && (
+          {effectiveOrderAnalytics && (
             <div className="space-y-6">
               <h2 className="text-2xl font-bold text-gray-900">Order Analytics</h2>
 
@@ -512,20 +563,20 @@ export default function UserProfile() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <p className="text-sm text-gray-600">Total Orders</p>
-                  <p className="text-3xl font-bold text-primary mt-2">{orderAnalytics.totalOrders}</p>
+                  <p className="text-3xl font-bold text-primary mt-2">{effectiveOrderAnalytics.totalOrders}</p>
                 </div>
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <p className="text-sm text-gray-600">Total Spent</p>
-                  <p className="text-3xl font-bold text-secondary mt-2">${orderAnalytics.totalSpent}</p>
+                  <p className="text-3xl font-bold text-secondary mt-2">${effectiveOrderAnalytics.totalSpent}</p>
                 </div>
               </div>
 
               {/* Orders by Date */}
-              {orderAnalytics.ordersByDate && orderAnalytics.ordersByDate.length > 0 && (
+              {effectiveOrderAnalytics.ordersByDate && effectiveOrderAnalytics.ordersByDate.length > 0 && (
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <h3 className="font-semibold text-gray-900 mb-4">Orders Over Time (Last 90 Days)</h3>
                   <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={orderAnalytics.ordersByDate}>
+                    <LineChart data={effectiveOrderAnalytics.ordersByDate}>
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="date" />
                       <YAxis />
@@ -538,7 +589,7 @@ export default function UserProfile() {
               )}
 
               {/* Status Breakdown */}
-              {orderAnalytics.statusBreakdown && orderAnalytics.statusBreakdown.length > 0 && (
+              {effectiveOrderAnalytics.statusBreakdown && effectiveOrderAnalytics.statusBreakdown.length > 0 && (
                 <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                   <h3 className="font-semibold text-gray-900 mb-4">Order Status Breakdown</h3>
                   <ResponsiveContainer width="100%" height={300}>
@@ -552,7 +603,7 @@ export default function UserProfile() {
                         outerRadius={80}
                         label
                       >
-                        {orderAnalytics.statusBreakdown.map((entry, index) => (
+                        {effectiveOrderAnalytics.statusBreakdown.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={['#a78bfa', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'][index % 5]} />
                         ))}
                       </Pie>

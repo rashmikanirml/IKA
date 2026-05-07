@@ -14,6 +14,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Wishlist from './pages/Wishlist';
 import OrderHistory from './pages/OrderHistory';
+import NewDesigns from './pages/NewDesigns';
+import AboutUs from './pages/AboutUs';
 import { useAuthStore } from './store';
 import { Toaster } from 'react-hot-toast';
 
@@ -44,6 +46,7 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/about" element={<AboutUs />} />
             <Route path="/" element={<Home />} />
             <Route path="/gem/:id" element={<GemDetail />} />
             <Route
@@ -99,6 +102,14 @@ function App() {
               element={
                 <ProtectedRoute requiredRole="seller">
                   <DesignStudio />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/new-designs"
+              element={
+                <ProtectedRoute>
+                  <NewDesigns />
                 </ProtectedRoute>
               }
             />

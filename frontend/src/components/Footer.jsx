@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="bg-dark text-white mt-12">
@@ -10,7 +12,7 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Quick Links</h4>
             <ul className="text-gray-400 space-y-2">
-              <li><a href="#" className="hover:text-white">About Us</a></li>
+              <li><Link to="/about" className="hover:text-white">About Us</Link></li>
               <li><a href="#" className="hover:text-white">Contact</a></li>
               <li><a href="#" className="hover:text-white">FAQ</a></li>
             </ul>

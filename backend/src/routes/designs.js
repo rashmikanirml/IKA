@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const { authenticate, authorize } = require('../middleware/auth');
+const { authenticate } = require('../middleware/auth');
 const designController = require('../controllers/designController');
 
 // Multer setup - save to ../uploads
@@ -20,12 +20,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // POST /api/designs/suggest - upload stone and receive design suggestions (mock)
-router.post('/suggest', authenticate, authorize(['seller','admin']), upload.single('stoneImage'), designController.suggestDesigns);
+router.post('/suggest', authenticate, upload.single('stoneImage'), designController.suggestDesigns);
 
 // POST /api/designs/generate - upload stone and generate designs using external AI (Replicate)
-router.post('/generate', authenticate, authorize(['seller','admin']), upload.single('stoneImage'), designController.generateDesigns);
+router.post('/generate', authenticate, upload.single('stoneImage'), designController.generateDesigns);
 
 // POST /api/designs/publish - publish selected design as a Gem
-router.post('/publish', authenticate, authorize(['seller','admin']), designController.publishDesign);
+router.post('/publish', authenticate, designController.publishDesign);
 
 module.exports = router;

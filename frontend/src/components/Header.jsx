@@ -38,10 +38,15 @@ export default function Header() {
               <Link to="/profile" className="hover:opacity-80 transition">
                 {user.firstName}
               </Link>
+              <Link to="/new-designs" className="hover:opacity-80 transition">
+                New Designs
+              </Link>
               {user.role === 'seller' && (
-                <Link to="/seller" className="hover:opacity-80 transition">
-                  Sell
-                </Link>
+                <>
+                  <Link to="/seller" className="hover:opacity-80 transition">
+                    Sell
+                  </Link>
+                </>
               )}
               {user.role === 'admin' && (
                 <Link to="/admin" className="hover:opacity-80 transition">
@@ -100,10 +105,15 @@ export default function Header() {
               <Link to="/profile" className="block py-2 hover:bg-opacity-30">
                 Profile ({user.firstName})
               </Link>
+              <Link to="/new-designs" className="block py-2 hover:bg-opacity-30">
+                New Designs
+              </Link>
               {user.role === 'seller' && (
-                <Link to="/seller" className="block py-2 hover:bg-opacity-30">
-                  Sell
-                </Link>
+                <>
+                  <Link to="/seller" className="block py-2 hover:bg-opacity-30">
+                    Sell
+                  </Link>
+                </>
               )}
               {user.role === 'admin' && (
                 <Link to="/admin" className="block py-2 hover:bg-opacity-30">

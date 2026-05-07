@@ -131,6 +131,14 @@ export default function SellerDashboard() {
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Seller tools</p>
         <h1 className="text-4xl font-bold text-gray-900">Seller Dashboard</h1>
         <p className="mt-3 text-gray-600">Create new marketplace listings with one or more image URLs.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/new-designs" className="rounded-full bg-primary px-5 py-3 font-semibold text-white hover:bg-purple-700">
+            Open image scan and generate designs
+          </Link>
+          <Link to="/design-studio" className="rounded-full border border-gray-200 px-5 py-3 font-semibold text-gray-900 hover:bg-gray-50">
+            Open legacy design studio
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
